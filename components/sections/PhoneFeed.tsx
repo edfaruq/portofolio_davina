@@ -98,7 +98,7 @@ function Post({ job, index }: { job: Job; index: number }) {
         <svg viewBox="0 0 24 24" aria-hidden className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8">
           <path d="M21 3 10 14M21 3l-7 18-4-7-7-4z" strokeLinejoin="round" />
         </svg>
-        <span className="ml-auto font-mono text-[13px] uppercase tracking-wider text-fg-dim">{job.type}</span>
+        <span className="ml-auto truncate pl-2 font-mono text-[13px] uppercase tracking-wider text-fg-dim">{job.type.split(" · ")[0]}</span>
       </div>
       <p className="px-4 pt-2 text-[15px] font-bold tabular-nums">{(base + (liked ? 1 : 0)).toLocaleString("en-US")} likes</p>
       <div className="min-h-0 flex-1 overflow-hidden px-4 pb-4 pt-1 text-[14px] leading-snug">
@@ -170,7 +170,7 @@ export function PhoneFeed() {
     <section id="work" ref={root} className="relative bg-bg-2">
       {/* Desktop: pinned phone that swipes through posts. */}
       <div className="feed-pin hidden h-[100svh] items-center md:flex md:motion-reduce:hidden">
-        <Container className="grid items-center gap-10 md:grid-cols-[1fr_auto_1fr]">
+        <Container className="grid items-center gap-10 md:grid-cols-[1fr_auto] lg:grid-cols-[1fr_auto_1fr]">
           <div>
             <Eyebrow>Work experience · the feed</Eyebrow>
             <p className="mt-6 font-mono text-sm text-fg-dim">
@@ -187,6 +187,10 @@ export function PhoneFeed() {
                 <span key={e.company} className={`h-1.5 rounded-full transition-all duration-500 ${i === active ? "w-10 bg-pink" : "w-3 bg-blush"}`} />
               ))}
             </div>
+            {/* Tablet: no room for a third column, so the hint sits here. */}
+            <p className="mt-6 font-mono text-[13px] uppercase leading-relaxed tracking-widest text-fg-dim lg:hidden">
+              Keep scrolling to swipe · double-tap a photo to like it ♥
+            </p>
           </div>
 
           <div className="relative">
@@ -205,7 +209,7 @@ export function PhoneFeed() {
             </span>
           </div>
 
-          <p className="max-w-[24ch] justify-self-end text-right font-mono text-[13px] uppercase leading-relaxed tracking-widest text-fg-dim">
+          <p className="hidden max-w-[24ch] justify-self-end lg:block text-right font-mono text-[13px] uppercase leading-relaxed tracking-widest text-fg-dim">
             Keep scrolling to swipe ·<br />
             double-tap a photo to like it ♥
           </p>

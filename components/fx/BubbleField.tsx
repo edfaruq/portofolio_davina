@@ -124,14 +124,15 @@ export function BubbleField({ className = "" }: { className?: string }) {
     const onLeave = () => pointerWorld.set(99, 99, 0);
     const onScroll = () => (scrollY = window.scrollY);
 
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer();
     let raf = 0;
     let visible = true;
     const tmp = new THREE.Vector3();
 
-    const frame = () => {
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const t = clock.elapsedTime;
+    const frame = (now = performance.now()) => {
+      timer.update(now);
+      const dt = Math.min(timer.getDelta(), 0.05);
+      const t = timer.getElapsed();
       for (const b of bodies) {
         const p = b.mesh.position;
         // Spring toward a drifting home.
@@ -161,7 +162,7 @@ export function BubbleField({ className = "" }: { className?: string }) {
       visible = e.isIntersecting;
       cancelAnimationFrame(raf);
       if (visible && !reduced) {
-        clock.getDelta();
+        timer.update(performance.now()); // drop the time spent offscreen
         raf = requestAnimationFrame(frame);
       }
     });
@@ -189,6 +190,7 @@ export function BubbleField({ className = "" }: { className?: string }) {
       mats.forEach((m) => m.dispose());
       envRT.dispose();
       pmrem.dispose();
+      timer.dispose();
       renderer.dispose();
       renderer.domElement.remove();
     };

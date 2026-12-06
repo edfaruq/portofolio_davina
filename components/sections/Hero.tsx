@@ -41,6 +41,8 @@ export function Hero() {
       const reduced = prefersReducedMotion();
       const letters = gsap.utils.toArray<HTMLElement>(".h-letter");
       const sticks = gsap.utils.toArray<HTMLElement>(".h-sticker");
+      // Resolved now, inside the scope: the intro below runs later, from an event.
+      const fades = gsap.utils.toArray<HTMLElement>(".h-fade");
 
       // Draggable letters that spring back home.
       Draggable.create(letters, {
@@ -70,28 +72,45 @@ export function Hero() {
 
       if (reduced) return;
 
-      // Rotating role word.
+      // Rotating role word: an even rhythm, a soft slide, and the slot resizes to each word.
+      // Chained swaps rather than a repeating timeline, which would jump at every loop.
       const words = gsap.utils.toArray<HTMLElement>(".h-role");
-      gsap.set(words, { yPercent: 110 });
-      gsap.set(words[0], { yPercent: 0 });
-      const roles = gsap.timeline({ repeat: -1, paused: true });
-      words.forEach((w, i) => {
-        const next = words[(i + 1) % words.length];
-        roles
-          .to(w, { yPercent: -110, duration: 0.6, ease: "back.in(1.6)" }, "+=1.6")
-          .fromTo(next, { yPercent: 110 }, { yPercent: 0, duration: 0.7, ease: "back.out(1.8)" }, "<0.15");
-      });
+      const slot = root.current!.querySelector<HTMLElement>(".h-roles")!;
+      const HOLD = 1.8;
+      const SWAP = 0.55;
+      gsap.set(words, { yPercent: 100, opacity: 0 });
+      gsap.set(words[0], { yPercent: 0, opacity: 1 });
+      let current = 0;
+      let next: gsap.core.Tween | null = null;
+      let stopped = false;
+      const swap = () => {
+        if (stopped) return;
+        const n = (current + 1) % words.length;
+        const ease = "power3.inOut";
+        gsap.to(words[current], { yPercent: -100, opacity: 0, duration: SWAP, ease });
+        gsap.fromTo(words[n], { yPercent: 100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: SWAP, ease });
+        gsap.to(slot, { width: words[n].offsetWidth, duration: SWAP, ease });
+        current = n;
+        next = gsap.delayedCall(HOLD + SWAP, swap);
+      };
+      const startRoles = () => {
+        if (stopped) return;
+        // Measure once the web font is in, so widths match what is drawn.
+        gsap.set(slot, { width: words[0].offsetWidth });
+        next = gsap.delayedCall(HOLD, swap);
+      };
 
       gsap.set(letters, { yPercent: 120, rotate: () => gsap.utils.random(-25, 25), opacity: 0 });
       gsap.set(sticks, { scale: 0, opacity: 0 });
-      gsap.set(".h-fade", { opacity: 0, y: 24 });
+      gsap.set(fades, { opacity: 0, y: 24 });
       const cleanup = onLoaded(() => {
         gsap
           .timeline()
           .to(letters, { yPercent: 0, rotate: 0, opacity: 1, duration: 1.1, ease: "elastic.out(1, 0.5)", stagger: 0.06 })
           .to(sticks, { scale: 1, opacity: 1, duration: 0.7, ease: "back.out(2.5)", stagger: 0.08 }, "-=0.7")
-          .to(".h-fade", { opacity: 1, y: 0, duration: 0.8, ease: "expo.out", stagger: 0.08 }, "-=0.8")
-          .add(() => roles.play());
+          .to(fades, { opacity: 1, y: 0, duration: 0.8, ease: "expo.out", stagger: 0.08 }, "-=0.8");
+        // Start the role loop alongside the intro instead of after it.
+        document.fonts.ready.then(startRoles);
       });
 
       gsap.to(".h-title", {
@@ -99,7 +118,12 @@ export function Hero() {
         ease: "none",
         scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true },
       });
-      return cleanup;
+      return () => {
+        stopped = true;
+        next?.kill();
+        gsap.killTweensOf([...words, slot]);
+        cleanup();
+      };
     },
     { scope: root },
   );
@@ -167,9 +191,9 @@ export function Hero() {
 
         <div className="h-fade mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center font-display text-2xl sm:text-4xl">
           <span>Your favourite</span>
-          <span className="relative inline-grid h-[1.2em] overflow-hidden align-bottom">
+          <span className="h-roles relative inline-grid h-[1.25em] overflow-hidden text-left align-bottom">
             {profile.roles.map((r) => (
-              <span key={r} className="h-role col-start-1 row-start-1 font-semibold italic text-pink">
+              <span key={r} className="h-role col-start-1 row-start-1 justify-self-start whitespace-nowrap pr-[0.15em] font-semibold italic text-pink will-change-transform">
                 {r}
               </span>
             ))}
