@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { studio } from "@/content/profile";
 import { gsap, isFinePointer, prefersReducedMotion } from "@/lib/motion";
 import { PhotoStack, type Photo } from "../fx/PhotoStack";
@@ -71,10 +71,16 @@ function Reel({ item, i }: { item: (typeof studio)[number]; i: number }) {
  */
 function ReelRow() {
   const scroller = useRef<HTMLDivElement>(null);
+  // Only hint at swiping when the reels don't all fit (phones, small tablets).
+  const [overflows, setOverflows] = useState(false);
 
   useEffect(() => {
     const el = scroller.current;
     if (!el) return;
+    const measure = () => setOverflows(el.scrollWidth > el.clientWidth + 4);
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);
 
     let drag: { x: number; left: number; moved: boolean } | null = null;
     const down = (e: PointerEvent) => {
@@ -111,6 +117,7 @@ function ReelRow() {
     el.addEventListener("pointerup", up);
     el.addEventListener("pointercancel", up);
     return () => {
+      ro.disconnect();
       el.removeEventListener("pointerdown", down);
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerup", up);
@@ -133,7 +140,7 @@ function ReelRow() {
           ))}
         </Reveal>
       </div>
-      <div className="flex justify-center">
+      <div className={`flex justify-center ${overflows ? "" : "hidden"}`} aria-hidden={!overflows}>
         <p className="flex items-center gap-2 rounded-full bg-pink px-5 py-2.5 font-mono text-[13px] font-medium uppercase tracking-[0.2em] text-white shadow-[0_12px_28px_-12px_rgba(224,40,127,.8)]">
           Swipe for more
           <span aria-hidden className="swipe-nudge inline-block">→</span>

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { experience, highlights, profile, skills } from "@/content/profile";
 import { confetti } from "../fx/Confetti";
@@ -23,10 +24,13 @@ function ProfileCard() {
       <div className="flex items-center gap-5">
         <div className="story-ring grid size-24 shrink-0 place-items-center rounded-full p-[3px]">
           <div className="grid size-full place-items-center rounded-full bg-white p-[3px]">
-            {/* TODO: replace with a real profile photo. */}
-            <div className="grid size-full place-items-center rounded-full bg-gradient-to-br from-blush to-pink font-display text-4xl font-semibold italic text-white">
-              D
-            </div>
+            <Image
+              src="/images/avatar.jpg"
+              alt={`${profile.name} profile photo`}
+              width={192}
+              height={192}
+              className="size-full rounded-full object-cover object-top"
+            />
           </div>
         </div>
         <dl className="grid flex-1 grid-cols-3 text-center">
