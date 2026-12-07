@@ -6,10 +6,12 @@ import { confetti } from "../fx/Confetti";
 import { CountUp } from "../fx/CountUp";
 import { Reveal } from "../fx/Reveal";
 import { ScrollWords } from "../fx/ScrollWords";
+import { scrollToSection, useLenis } from "../fx/SmoothScroll";
 import { Container, Eyebrow } from "../ui";
 
 function ProfileCard() {
   const [following, setFollowing] = useState(false);
+  const lenis = useLenis();
   const roles = highlights.reduce((n, h) => n + h.stories.length, 0);
   const stats = [
     { v: String(experience.length), l: "Roles" },
@@ -57,7 +59,12 @@ function ProfileCard() {
         >
           {following ? "Following ✓" : "Follow"}
         </button>
-        <a href="#contact" className="rounded-xl bg-bg-2 py-2.5 text-center text-sm font-semibold transition-colors hover:bg-blush">
+        <a
+          href="#contact"
+          onClick={(e) => {
+            if (scrollToSection(lenis, "#contact")) e.preventDefault();
+          }}
+          className="rounded-xl bg-bg-2 py-2.5 text-center text-sm font-semibold transition-colors hover:bg-blush">
           Message
         </a>
       </div>

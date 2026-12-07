@@ -50,6 +50,8 @@ export function RouteScrollReset() {
   return null;
 }
 
+const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
 /** Height of the floating header plus breathing room. */
 const HEADER_SPACE = 110;
 
@@ -63,7 +65,13 @@ export function scrollToSection(lenis: Lenis | null, href: string) {
   const anchor = section.querySelector<HTMLElement>("[data-nav-anchor]");
   const target = anchor ?? section;
   const offset = anchor ? -HEADER_SPACE : 0;
-  if (lenis) lenis.scrollTo(target, { offset, duration: 1.4 });
-  else window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY + offset, behavior: "smooth" });
+  if (lenis) {
+    // Longer trips get more time, so jumping from the footer to the top doesn't feel rushed.
+    const distance = Math.abs(target.getBoundingClientRect().top + offset);
+    const duration = Math.min(2.6, Math.max(1, 0.8 + distance / 5000));
+    lenis.scrollTo(target, { offset, duration, easing: easeInOutCubic });
+  } else {
+    window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY + offset, behavior: "smooth" });
+  }
   return true;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { studio } from "@/content/profile";
 import { gsap, isFinePointer, prefersReducedMotion } from "@/lib/motion";
 import { PhotoStack, type Photo } from "../fx/PhotoStack";
@@ -67,20 +67,14 @@ function Reel({ item, i }: { item: (typeof studio)[number]; i: number }) {
 
 /**
  * Horizontal reel carousel. Touch swipes natively; a mouse can drag it (DevTools phone mode
- * and desktops), and the arrow buttons step one card at a time.
+ * and desktops).
  */
 function ReelRow() {
   const scroller = useRef<HTMLDivElement>(null);
-  const [edge, setEdge] = useState({ start: true, end: false });
 
   useEffect(() => {
     const el = scroller.current;
     if (!el) return;
-    const update = () =>
-      setEdge({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8 });
-    update();
-    el.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
 
     let drag: { x: number; left: number; moved: boolean } | null = null;
     const down = (e: PointerEvent) => {
@@ -117,8 +111,6 @@ function ReelRow() {
     el.addEventListener("pointerup", up);
     el.addEventListener("pointercancel", up);
     return () => {
-      el.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
       el.removeEventListener("pointerdown", down);
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerup", up);
@@ -126,15 +118,6 @@ function ReelRow() {
     };
   }, []);
 
-  const step = (dir: 1 | -1) => {
-    const el = scroller.current;
-    const card = el?.querySelector<HTMLElement>("[data-reel]");
-    if (!el) return;
-    el.scrollBy({ left: dir * (card ? card.offsetWidth + 20 : el.clientWidth * 0.8), behavior: "smooth" });
-  };
-
-  const btn =
-    "grid size-12 place-items-center rounded-full border-2 border-fg bg-white text-lg transition-all hover:bg-fg hover:text-white disabled:opacity-30 disabled:hover:bg-white disabled:hover:text-fg";
 
   return (
     <div className="mt-14">
@@ -150,14 +133,11 @@ function ReelRow() {
           ))}
         </Reveal>
       </div>
-      <div className="flex items-center justify-center gap-4">
-        <button type="button" onClick={() => step(-1)} disabled={edge.start} aria-label="Previous reel" className={btn}>
-          ←
-        </button>
-        <p className="font-mono text-[13px] uppercase tracking-[0.2em] text-fg-dim">Swipe for more</p>
-        <button type="button" onClick={() => step(1)} disabled={edge.end} aria-label="Next reel" className={btn}>
-          →
-        </button>
+      <div className="flex justify-center">
+        <p className="flex items-center gap-2 rounded-full bg-pink px-5 py-2.5 font-mono text-[13px] font-medium uppercase tracking-[0.2em] text-white shadow-[0_12px_28px_-12px_rgba(224,40,127,.8)]">
+          Swipe for more
+          <span aria-hidden className="swipe-nudge inline-block">→</span>
+        </p>
       </div>
     </div>
   );

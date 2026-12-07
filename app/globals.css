@@ -135,3 +135,8 @@ body {
 /* Story progress fill. */
 @keyframes story-fill { from { width: 0; } to { width: 100%; } }
 .story-fill { width: 0; animation-name: story-fill; animation-timing-function: linear; animation-fill-mode: forwards; }
+
+/* Little arrow that nudges toward the swipe direction. */
+@keyframes swipe-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
+.swipe-nudge { animation: swipe-nudge 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .swipe-nudge { animation: none; } }

@@ -8,11 +8,11 @@ import { Magnetic } from "../fx/Magnetic";
 import { scrollToSection, useLenis } from "../fx/SmoothScroll";
 
 const stickers = [
-  { label: "Social Media Specialist", emoji: "📱", cls: "left-[4%] top-[22%] -rotate-6 bg-white text-fg", },
-  { label: "Content Creator", emoji: "🎬", cls: "right-[6%] top-[20%] rotate-6 bg-fg text-white" },
-  { label: "Ex-DPR RI", emoji: "🏛️", cls: "left-[8%] bottom-[24%] rotate-3 bg-blush text-fg" },
-  { label: "UNPAD '26", emoji: "🎓", cls: "right-[10%] bottom-[28%] -rotate-3 bg-pink text-white" },
-  { label: "Certified Negotiator", emoji: "🤝", cls: "left-[42%] top-[16%] rotate-2 bg-white text-pink-deep hidden lg:flex" },
+  { label: "Social Media Specialist", emoji: "📱", cls: "sm:left-[4%] sm:top-[22%] -rotate-2 sm:-rotate-6 bg-white text-fg", },
+  { label: "Content Creator", emoji: "🎬", cls: "sm:right-[6%] sm:top-[20%] rotate-2 sm:rotate-6 bg-fg text-white" },
+  { label: "Ex-DPR RI", emoji: "🏛️", cls: "sm:left-[8%] sm:bottom-[24%] rotate-1 sm:rotate-3 bg-blush text-fg" },
+  { label: "UNPAD '26", emoji: "🎓", cls: "sm:right-[10%] sm:bottom-[28%] -rotate-1 sm:-rotate-3 bg-pink text-white" },
+  { label: "Certified Negotiator", emoji: "🤝", cls: "sm:left-[42%] sm:top-[16%] rotate-2 bg-white text-pink-deep hidden lg:flex" },
 ];
 
 function Badge() {
@@ -157,23 +157,12 @@ export function Hero() {
       <div aria-hidden className="dots absolute inset-0 opacity-60" />
       <BubbleField className="absolute inset-0" />
 
-      {stickers.map((s) => (
-        <div
-          key={s.label}
-          data-grab
-          data-cursor="Throw me"
-          className={`h-sticker absolute z-20 flex select-none items-center gap-2 rounded-full px-4 py-2 font-mono text-[13px] font-medium uppercase tracking-widest shadow-[0_12px_30px_-12px_rgba(224,40,127,.6)] ring-2 ring-white sm:text-sm ${s.cls}`}
-        >
-          <span className="text-base">{s.emoji}</span>
-          {s.label}
-        </div>
-      ))}
 
       <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center px-4 pb-10 pt-28 sm:px-8">
         <p className="h-fade text-center font-mono text-[13px] uppercase tracking-[0.3em] text-fg-dim">Hi there, I&apos;m</p>
 
         <h1 className="h-title mt-2 text-center font-display font-semibold italic leading-[0.85] tracking-tight text-fg" aria-label={profile.name}>
-          <span aria-hidden className="block text-[27vw] sm:text-[22vw] lg:text-[17rem]" style={{ fontVariationSettings: '"SOFT" 100, "WONK" 1' }}>
+          <span aria-hidden className="block whitespace-nowrap text-[23vw] sm:text-[20vw] lg:text-[17rem]" style={{ fontVariationSettings: '"SOFT" 100, "WONK" 1' }}>
             {Array.from(first).map((c, i) => (
               <span
                 key={i}
@@ -225,6 +214,21 @@ export function Hero() {
             </a>
           </Magnetic>
         </div>
+      </div>
+
+      {/* Phones: stickers line up under the buttons. From sm up the wrapper dissolves and they float. */}
+      <div className="relative z-20 flex flex-wrap justify-center gap-x-2 gap-y-3 px-4 pb-6 sm:contents">
+        {stickers.map((s) => (
+          <div
+            key={s.label}
+            data-grab
+            data-cursor="Throw me"
+            className={`h-sticker relative z-20 flex select-none items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-xs font-medium uppercase tracking-wider shadow-[0_12px_30px_-12px_rgba(224,40,127,.6)] ring-2 ring-white sm:absolute sm:gap-2 sm:px-4 sm:py-2 sm:text-sm sm:tracking-widest ${s.cls}`}
+          >
+            <span className="text-base">{s.emoji}</span>
+            {s.label}
+          </div>
+        ))}
       </div>
 
       <div className="h-fade relative z-10 mx-auto flex w-full max-w-[1440px] items-end justify-between px-4 pb-6 sm:px-8">
